@@ -20,14 +20,16 @@ def post(s):
         else: out.append(f'<h3>{e(k)}</h3>'+md(c))
     return ''.join(out)
 PV=[1,3,4,6,8,10]+list(range(11,22))
-secs=re.split(r'^## ',t,flags=re.M);body='';nav='';tiles=''
+secs=re.split(r'^## ',t,flags=re.M);body='';nav='';tiles='';rest='';PICK={1,3,4,5,8,11,12,13,14,15}
 ids={'第二':None,'可借':'learn','這週':'search','圖片':'rules','發文':'table','發布':'check','資料':'sources'}
 
 for s in secs[1:]:
     h,b=s.split('\n',1);b=re.sub(r'\n---\s*$','\n',b)
     if h[0].isdigit():
         n,rest=h.split('｜',1);d,title=re.match(r'(\d+/\d+（.）(?: ?晚上|中午|20:00)?) ?(.*)',rest).groups();i='post-'+n
-        tiles+=f'<a href="#{i}" ><img src="preview/{PV[int(n)-1]:02d}.jpg" alt=""><small>第 {n} 篇　{d}</small><b>{e(title)}</b></a>'
+        tile=f'<a href="#{i}" ><img src="preview/{PV[int(n)-1]:02d}.jpg" alt=""><small>第 {n} 篇　{d}</small><b>{e(title)}</b></a>'
+        if int(n) in PICK: tiles+=tile
+        else: rest+=tile
         body+=f'<section id={i}><h2>{e(title)}</h2><p class=d>第 {n} 篇，{d}</p>{post(b)}</section>'
     else:
         i=ids[h[:2]] or 'b2-'+str(len(body));nav+=f'<a href="#{i}">{e(h)}</a>';body+=f'<section id={i}><h2>{e(h)}</h2>{md(b)}</section>'
@@ -42,7 +44,7 @@ nav{{display:flex;flex-wrap:wrap;gap:6px 18px}}a{{color:var(--ac)}}section{{padd
 .box{{background:var(--soft);border-radius:8px;margin:14px 0;padding:8px 16px 14px}}.bar{{display:flex;justify-content:space-between;align-items:center}}button{{font:inherit;min-height:44px;padding:0 16px;border:1px solid var(--ac);color:var(--ac);background:none;border-radius:6px;cursor:pointer}}button:focus-visible,a:focus-visible{{outline:3px solid var(--ac)}}
 pre{{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}}.pr pre{{font-size:15px;line-height:1.6}}.scroll{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;font-size:15px}}th,td{{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--ln);overflow-wrap:anywhere}}th{{white-space:nowrap}}
 @media(max-width:700px){{.pair{{grid-template-columns:minmax(0,1fr)}}}}@media(max-width:600px){{.week{{grid-template-columns:repeat(2,minmax(0,1fr))}}h1{{font-size:32px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}}.stack td{{display:flow-root;border:0;padding:3px 0 3px 5em}}.stack td::before{{content:attr(data-l);float:left;width:4.5em;margin-left:-5em;font-weight:700}}}}
-</style></head><body><header><h1>社群貼文 17 篇</h1><p>2026/12/29 – 2027/1/17</p><p>草稿，未發布。日期避開已排好的 12/28、12/31、1/4、1/7。17 篇裡有 3 篇帶到商品。</p><p>預覽圖是 Claude 用程式畫的構圖示意，用來看層次、配色和文字位置。覺得可行，再複製旁邊的 Prompt 去 Gemini 或其他工具生成，正式圖的質感會不同。商品都用官網照片，沒有重畫。</p><div class=week>{tiles}</div><nav>{nav}</nav></header><main>{body}</main><script>{{
+</style></head><body><header><h1>社群貼文 17 篇</h1><p>2026/12/29 – 2027/1/17</p><p>草稿，未發布。日期避開已排好的 12/28、12/31、1/4、1/7。17 篇裡有 3 篇帶到商品。</p><p>預覽圖是 Claude 用程式畫的構圖示意，用來看層次、配色和文字位置。覺得可行，再複製旁邊的 Prompt 去 Gemini 或其他工具生成，正式圖的質感會不同。商品都用官網照片，沒有重畫。</p><h2>入選主題，先生成這 10 篇</h2><div class=week>{tiles}</div><h2>其他 7 篇</h2><div class=week>{rest}</div><nav>{nav}</nav></header><main>{body}</main><script>{{
 for(const c of document.querySelectorAll('.stack td'))c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent;
 for(const b of document.querySelectorAll('.box button'))b.onclick=()=>navigator.clipboard.writeText(b.closest('.box').querySelector('pre').textContent).then(()=>{{b.textContent='已複製';setTimeout(()=>b.textContent='複製',1500)}},()=>b.textContent='請手動選取')
 }}</script></body></html>'''
